@@ -52,6 +52,7 @@ from .common import (
     password_policy_error,
     save_uploaded_document,
     save_uploaded_image,
+    page_by_offset,
 )
 from .platform_admin import (
     _delete_tenant_cascade,
@@ -917,9 +918,9 @@ class StudentViewSet(TenantScopedViewSet):
             limit = min(int(request.GET.get('limit', 500)), 500)
         except (TypeError, ValueError):
             limit = 500
-        queryset = queryset.order_by('-created_at')[:limit]
-        serializer = self.get_serializer(queryset, many=True)
-        return Response({'items': serializer.data, 'total': len(serializer.data)})
+        rows, total = page_by_offset(queryset.order_by('-created_at', '-id'), request, limit)
+        serializer = self.get_serializer(rows, many=True)
+        return Response({'items': serializer.data, 'total': total})
 
     @action(detail=False, methods=['get'])
     def export(self, request):

@@ -2222,7 +2222,7 @@ export default function ReportsPage() {
                       <tr key={s.id} className="border-b border-border last:border-0">
                         <td className="px-3 py-2 font-medium">{s.name}</td>
                         <td className="px-3 py-2 font-mono">
-                          {s.attendance_rate !== null ? `${Math.round(s.attendance_rate * 100)}%` : "—"}
+                          {s.attendance_rate !== null ? `${Math.round(s.attendance_rate)}%` : "—"}
                         </td>
                         <td className="px-3 py-2 font-mono text-destructive">
                           {s.overdue_amount > 0 ? money(s.overdue_amount) : "—"}

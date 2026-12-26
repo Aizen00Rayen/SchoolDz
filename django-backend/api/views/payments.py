@@ -44,6 +44,7 @@ from .common import (
     logger,
     name_search_q,
     require_staff_tenant,
+    page_by_offset,
 )
 
 
@@ -394,9 +395,9 @@ class PaymentViewSet(TenantScopedViewSet):
                 Q(paid_at__isnull=True, due_date__isnull=True, created_at__date__lte=date_to)
             )
 
-        queryset = queryset.order_by('-created_at')[:500]
-        serializer = self.get_serializer(queryset, many=True)
-        return Response({'items': serializer.data, 'total': len(serializer.data)})
+        rows, total = page_by_offset(queryset.order_by('-created_at', '-id'), request, 500)
+        serializer = self.get_serializer(rows, many=True)
+        return Response({'items': serializer.data, 'total': total})
 
     def create(self, request, *args, **kwargs):
         """A bill is one or more line items (course/trip/book, each with its

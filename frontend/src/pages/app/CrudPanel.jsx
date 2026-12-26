@@ -1,9 +1,10 @@
-import { Fragment, forwardRef, useImperativeHandle, useState, useRef } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Fragment, forwardRef, useImperativeHandle, useMemo, useState, useRef } from "react";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plus, Search, Trash2, Pencil, AlertTriangle } from "lucide-react";
+import { Plus, Search, Trash2, Pencil, AlertTriangle, Loader2 } from "lucide-react";
 
 import { api, extractError } from "@/lib/api";
+import { mergePages, nextOffset } from "@/lib/paging";
 import { useI18n } from "@/lib/i18n";
 import { useConfirm } from "@/lib/confirm";
 import { APPUI } from "@/constants/testIds";
@@ -73,10 +74,17 @@ const CrudPanel = forwardRef(function CrudPanel({
   const submittedFormRef = useRef(null);
   const formRef = useRef(null);
 
-  const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: [moduleKey, q, extraParams],
-    queryFn: async () => (await api.get(endpoint, { params: { ...(q ? { q } : {}), ...(extraParams || {}) } })).data,
+  const {
+    data: paged, isLoading, isError, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: [moduleKey, "panel", q, extraParams],
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => (await api.get(endpoint, {
+      params: { ...(q ? { q } : {}), ...(extraParams || {}), ...(pageParam ? { offset: pageParam } : {}) },
+    })).data,
+    getNextPageParam: nextOffset,
   });
+  const data = useMemo(() => mergePages(paged?.pages), [paged]);
 
   const createMut = useMutation({
     mutationFn: (payload) => api.post(endpoint, payload).then((r) => r.data),
@@ -350,6 +358,15 @@ const CrudPanel = forwardRef(function CrudPanel({
           </>
         )}
       </div>
+
+      {hasNextPage && (
+        <div className="flex justify-center mt-4">
+          <Button variant="outline" onClick={() => fetchNextPage()} disabled={isFetchingNextPage} data-testid={`${moduleKey}-load-more`}>
+            {isFetchingNextPage && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
+            {t("actions.load_more")} ({items.length} / {data?.total ?? 0})
+          </Button>
+        </div>
+      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl bg-card">
