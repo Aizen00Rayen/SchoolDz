@@ -723,6 +723,16 @@ class ClassSessionViewSet(TenantScopedViewSet):
         self.perform_create(serializer)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+    def perform_update(self, serializer):
+        # A session's course comes from its group (see create). The edit form
+        # sends the old course_id back, so moving a session to another group
+        # must re-derive it. An unchanged group keeps the course the session
+        # was held under, even if the group's course has been changed since.
+        group = serializer.validated_data.get('group')
+        if group and group.id != serializer.instance.group_id:
+            serializer.validated_data['course'] = group.course
+        super().perform_update(serializer)
+
     @action(detail=False, methods=['post'], url_path='generate-recurring')
     def generate_recurring(self, request):
         self.check_module_add()
