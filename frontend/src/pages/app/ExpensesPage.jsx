@@ -194,7 +194,7 @@ export default function ExpensesPage() {
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">
-              {t("insurances.count", "العدد")}
+              {t("common.entries_count")}
             </div>
             <div className="font-mono font-bold text-xl sm:text-2xl text-foreground">
               {count}

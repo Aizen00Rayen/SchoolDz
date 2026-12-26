@@ -55,6 +55,7 @@ from .common import (
     delete_uploaded_image,
     save_uploaded_document,
     save_uploaded_image,
+    page_by_offset,
 )
 from .payments import (
     _payment_item_discount,
@@ -700,9 +701,9 @@ class ClassSessionViewSet(TenantScopedViewSet):
         # Newest-first — a school accumulates a year's worth of sessions, and
         # the ones anyone actually wants to look at (today's, this week's)
         # are always at the top, not buried below terms of history.
-        queryset = queryset.order_by('-start_at')[:1000]
-        serializer = self.get_serializer(queryset, many=True)
-        return Response({'items': serializer.data, 'total': len(serializer.data)})
+        rows, total = page_by_offset(queryset.order_by('-start_at', '-id'), request, 1000)
+        serializer = self.get_serializer(rows, many=True)
+        return Response({'items': serializer.data, 'total': total})
 
     def create(self, request, *args, **kwargs):
         self.check_module_add()

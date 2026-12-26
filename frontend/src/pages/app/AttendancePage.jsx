@@ -10,6 +10,7 @@ import { api, extractError, openPrivateFile, resolveFileUrl } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { usePermission } from "@/lib/permissions";
 import { useStudentsByIds } from "@/lib/useStudentsByIds";
+import { fetchAllPages } from "@/lib/paging";
 import { APPUI } from "@/constants/testIds";
 import { PageHeader, EmptyState, groupOptionLabel } from "./_shared";
 import { Button } from "@/components/ui/button";
@@ -112,7 +113,7 @@ export default function AttendancePage() {
 
   const { data: sessions } = useQuery({
     queryKey: ["sessions-list-attendance"],
-    queryFn: async () => (await api.get("/sessions")).data,
+    queryFn: () => fetchAllPages("/sessions"),
   });
   const { data: groups } = useQuery({
     queryKey: ["groups-list"],

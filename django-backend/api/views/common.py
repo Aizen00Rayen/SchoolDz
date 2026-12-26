@@ -184,6 +184,18 @@ def course_per_session_price(price, pricing_type, sessions_count):
     return price
 
 
+def page_by_offset(queryset, request, page_size):
+    """(rows, total) for a long list served a page at a time: the first
+    `page_size` rows, or the ones after ?offset=. `total` counts every match,
+    so the caller knows whether there is more to load. The queryset must have
+    a stable order (end it with the primary key)."""
+    try:
+        offset = max(0, int(request.GET.get('offset') or 0))
+    except (TypeError, ValueError):
+        offset = 0
+    return queryset[offset:offset + page_size], queryset.count()
+
+
 def name_search_q(q, *field_groups):
     """Builds a Q for searching a first/last-name-split model by a free-typed
     query. Matching a single field against the whole query (e.g.
