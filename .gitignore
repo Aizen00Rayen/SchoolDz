@@ -102,3 +102,6 @@ credentials.json
 # User-uploaded files (tenant logos, etc.)
 laravel-backend/public/uploads/
 django-backend/uploads/
+
+# Flown agent working files (product lists, customer data)
+flown-data/
